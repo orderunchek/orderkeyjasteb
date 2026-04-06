@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beli Key Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0b1120; color: #f8fafc; font-family: sans-serif; }
+        .card-active { border: 2px solid #22c55e; background-color: #1e293b; transition: 0.3s; }
+        .card-inactive { border: 1px solid #334155; background-color: #1e293b; transition: 0.3s; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="p-4 max-w-md mx-auto pb-10">
+
+    <div id="page1">
+        <div class="text-center my-6">
+            <h1 class="text-2xl font-bold">🔑 Beli Key Premium</h1>
+            <p class="text-gray-400 text-xs mt-1">Bayar QRIS · Upload bukti · Key langsung aktif</p>
+        </div>
+
+        <div class="space-y-4 mb-8">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">🔑 Paket User</p>
+            
+            <div onclick="selectPkg('7 Jam', 15000, this)" class="card-inactive p-4 rounded-xl cursor-pointer">
+                <span class="bg-blue-900/50 text-blue-400 text-[10px] px-2 py-1 rounded-full font-bold">⚡ Starter</span>
+                <h2 class="text-xl font-bold mt-2">7 Jam</h2>
+                <p class="text-green-500 font-bold text-lg">Rp 15.000</p>
+                <div class="text-right text-[10px] text-gray-500 italic">Max 2 email</div>
+            </div>
+
+            <div onclick="selectPkg('15 Jam', 20000, this)" class="card-inactive p-4 rounded-xl cursor-pointer">
+                <span class="bg-orange-900/50 text-orange-400 text-[10px] px-2 py-1 rounded-full font-bold">🔥 Populer</span>
+                <h2 class="text-xl font-bold mt-2">15 Jam</h2>
+                <p class="text-green-400 font-bold text-lg">Rp 20.000</p>
+                <div class="text-right text-[10px] text-gray-500 italic">Max 3 email</div>
+            </div>
+
+            <div onclick="selectPkg('24 Jam', 25000, this)" class="card-inactive p-4 rounded-xl cursor-pointer">
+                <span class="bg-yellow-900/50 text-yellow-400 text-[10px] px-2 py-1 rounded-full font-bold">👑 Premium</span>
+                <h2 class="text-xl font-bold mt-2">24 Jam</h2>
+                <p class="text-green-400 font-bold text-lg">Rp 25.000</p>
+                <div class="text-right text-[10px] text-gray-500 italic">Max 4 email</div>
+            </div>
+        </div>
+
+        <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700">
+            <label class="text-xs text-gray-400 uppercase font-bold">Nomor WhatsApp Kamu</label>
+            <input type="number" id="noWA" placeholder="08xxxxxxxxxx" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 mt-2 text-white focus:outline-none focus:border-blue-500">
+        </div>
+
+        <button onclick="bukaQRIS()" class="w-full mt-6 bg-gradient-to-r from-blue-600 to-emerald-500 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-transform">
+            Lanjut ke Pembayaran →
+        </button>
+    </div>
+
+    <div id="page2" class="hidden">
+        <div class="bg-slate-800/80 rounded-2xl p-6 text-center border border-slate-700">
+            <div class="inline-block bg-green-500/20 text-green-400 px-4 py-1 rounded-full text-xs font-bold mb-4">
+                ✅ PEMBAYARAN DIALIKAN
+            </div>
+            
+            <p class="text-gray-400 text-sm">Silakan selesaikan pembayaran di link QRIS tadi, lalu upload bukti transfer di sini:</p>
+            
+            <div class="mt-6 text-left space-y-3 bg-slate-900 p-4 rounded-xl text-sm border border-slate-700">
+                <div class="flex justify-between font-bold text-blue-300"><span>Paket:</span><span id="resPkg"></span></div>
+                <div class="flex justify-between font-bold text-green-400"><span>Total:</span><span id="resPrice"></span></div>
+                <div class="flex justify-between text-gray-400"><span>No WA:</span><span id="resWA"></span></div>
+            </div>
+
+            <div class="mt-8 border-2 border-dashed border-slate-600 rounded-xl p-8 relative hover:border-orange-500 transition-colors">
+                <input type="file" id="buktiFile" class="absolute inset-0 opacity-0 cursor-pointer" accept="image/*">
+                <div class="text-center">
+                    <p class="text-sm text-gray-300">📷 Upload Foto Bukti Transfer</p>
+                    <p class="text-[10px] text-gray-500 mt-2">Ketuk untuk memilih gambar</p>
+                </div>
+            </div>
+
+            <button onclick="kirimWhatsApp()" class="w-full mt-6 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-all">
+                KIRIM KE WHATSAPP ADMIN
+            </button>
+            
+            <p class="mt-4 text-[10px] text-gray-500">Jika QRIS belum terbuka, <a href="https://photos.app.goo.gl/xWL6zw6sLqneahze7" target="_blank" class="text-blue-400 underline">klik di sini</a></p>
+        </div>
+    </div>
+
+    <script>
+        let selectedData = { pkg: "", price: 0, wa: "" };
+
+        function selectPkg(name, price, el) {
+            selectedData.pkg = name;
+            selectedData.price = price;
+            document.querySelectorAll('.card-active, .card-inactive').forEach(card => card.classList.replace('card-active', 'card-inactive'));
+            el.classList.replace('card-inactive', 'card-active');
+        }
+
+        function bukaQRIS() {
+            const inputWA = document.getElementById('noWA').value;
+            if (!selectedData.pkg || !inputWA) {
+                alert("Pilih paket dan isi nomor WA dulu bos!");
+                return;
+            }
+            selectedData.wa = inputWA;
+
+            // Buka link Foto QRIS di tab baru
+            window.open("https://photos.app.goo.gl/xWL6zw6sLqneahze7", "_blank");
+
+            // Update UI halaman konfirmasi
+            document.getElementById('resPkg').innerText = selectedData.pkg;
+            document.getElementById('resPrice').innerText = "Rp " + selectedData.price.toLocaleString('id-ID');
+            document.getElementById('resWA').innerText = selectedData.wa;
+
+            // Pindah ke halaman upload
+            document.getElementById('page1').classList.add('hidden');
+            document.getElementById('page2').classList.remove('hidden');
+        }
+
+        function kirimWhatsApp() {
+            const file = document.getElementById('buktiFile').files[0];
+            const adminWA = "6283827384467";
+            const orderID = "ORDE" + Math.floor(Math.random() * 999999);
+
+            if (!file) {
+                alert("Upload bukti transfer dulu!");
+                return;
+            }
+
+            const teks = `Halo min, saya sudah kirim bukti transfer!\n\n` +
+                         `📦 Paket: ${selectedData.pkg}\n` +
+                         `💰 Nominal: Rp ${selectedData.price.toLocaleString('id-ID')}\n` +
+                         `📱 No WA: ${selectedData.wa}\n` +
+                         `🆔 Order ID: ${orderID}\n\n` +
+                         `📷 Bukti transfer: [Sudah saya lampirkan]`;
+
+            window.location.href = `https://wa.me/${adminWA}?text=${encodeURIComponent(teks)}`;
+        }
+    </script>
+</body>
+</html>
